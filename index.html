@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joby Homestay - Reservation Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: 20px;
+        }
+
+        :root {
+            --color-primary: #2180A1;
+            --color-primary-light: #50B3D4;
+            --color-success: #27AE60;
+            --color-warning: #F39C12;
+            --color-danger: #E74C3C;
+            --color-bg: #F5F6FA;
+            --color-text: #2C3E50;
+            --color-border: #BDC3C7;
+            --color-light-bg: #ECEFF1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--color-primary);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls select, .controls input {
+            padding: 10px 15px;
+            border: 2px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1B6B8F;
+        }
+
+        .btn-secondary {
+            background: var(--color-light-bg);
+            color: var(--color-text);
+            border: 2px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: #D5DCE3;
+        }
+
+        .btn-danger {
+            background: var(--color-danger);
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #C0392B;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #7F8C8D;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(33, 128, 161, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .day-header {
+            background: var(--color-primary);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            min-height: 100px;
+        }
+
+        .day-cell:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 2px 8px rgba(33, 128, 161, 0.2);
+        }
+
+        .day-cell.reserved {
+            background: #FFE5E5;
+            border-color: var(--color-danger);
+        }
+
+        .day-cell.empty {
+            opacity: 0.3;
+        }
+
+        .day-number {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--color-primary);
+            margin-bottom: 4px;
+        }
+
+        .day-guest {
+            font-size: 11px;
+            color: var(--color-text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--color-light-bg);
+        }
+
+        tbody tr:hover {
+            background: var(--color-light-bg);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--color-primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .success-message {
+            background: #D4EDDA;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .print-btn {
+            background: var(--color-primary);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 4px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 4px;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .controls, .tabs, .btn, .print-btn {
+                display: none !important;
+            }
+
+            .calendar, table {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 Joby Homestay</h1>
+            <p>Guest Reservation Tracker & Calendar</p>
+        </header>
+
+        <div class="success-message" id="successMsg">Reservation added successfully!</div>
+
+        <div class="controls">
+            <select id="monthSelect">
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11" selected>December</option>
+            </select>
+            <select id="yearSelect">
+                <option value="2024">2024</option>
+                <option value="2025" selected>2025</option>
+                <option value="2026">2026</option>
+            </select>
+            <button class="btn btn-primary" onclick="goToToday()">Today</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Calendar</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('calendar')">📅 Calendar View</button>
+            <button class="tab-btn" onclick="switchTab('list')">📋 Reservations List</button>
+            <button class="tab-btn" onclick="switchTab('add')">➕ Add New Reservation</button>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div id="calendar" class="tab-content active">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="monthYear" style="color: var(--color-primary); font-size: 20px;"></h2>
+            </div>
+            <div class="calendar" id="calendarGrid"></div>
+        </div>
+
+        <!-- List Tab -->
+        <div id="list" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Guest Name</th>
+                            <th>No. of Guests</th>
+                            <th>Phone</th>
+                            <th>Advance (₹)</th>
+                            <th>Total Cost (₹)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservationsList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add Reservation Tab -->
+        <div id="add" class="tab-content">
+            <form id="reservationForm" style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Check-in Date *</label>
+                        <input type="date" id="checkIn" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Check-out Date *</label>
+                        <input type="date" id="checkOut" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Guest Name *</label>
+                    <input type="text" id="guestName" placeholder="Enter guest full name" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Number of Guests *</label>
+                        <input type="number" id="numGuests" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="phone" placeholder="10-digit mobile number" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Advance Amount (₹) *</label>
+                        <input type="number" id="advance" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Cost (₹) *</label>
+                        <input type="number" id="totalCost" min="0" value="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="notes" placeholder="Any special requests or notes..." rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Add Reservation</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Reservation</div>
+            <form id="editForm">
+                <div class="form-group">
+                    <label>Guest Name</label>
+                    <input type="text" id="editGuestName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <input type="number" id="editNumGuests" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="editPhone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Advance Amount (₹)</label>
+                        <input type="number" id="editAdvance" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Cost (₹)</label>
+                        <input type="number" id="editTotalCost" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="editNotes" rows="2"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let reservations = JSON.parse(localStorage.getItem('jobyReservations')) || [];
+        let currentEditIndex = null;
+
+        function addDays(date, days) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        function formatDate(date) {
+            const d = new Date(date);
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${d.getFullYear()}-${month}-${day}`;
+        }
+
+        function parseDate(dateStr) {
+            return new Date(dateStr + 'T00:00:00');
+        }
+
+        function renderCalendar() {
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const year = parseInt(document.getElementById('yearSelect').value);
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+
+            document.getElementById('monthYear').textContent = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+
+            // Day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'day-header';
+                header.textContent = day;
+                calendarGrid.appendChild(header);
+            });
+
+            // Empty cells before month starts
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'day-cell empty';
+                calendarGrid.appendChild(empty);
+            }
+
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'day-cell';
+                
+                const currentDate = new Date(year, month, day);
+                const dateStr = formatDate(currentDate);
+
+                // Check for reservations on this date
+                const reservation = reservations.find(r => {
+                    const checkIn = parseDate(r.checkIn);
+                    const checkOut = parseDate(r.checkOut);
+                    return currentDate >= checkIn && currentDate < checkOut;
+                });
+
+                if (reservation) {
+                    dayCell.classList.add('reserved');
+                    dayCell.innerHTML = `
+                        <div class="day-number">${day}</div>
+                        <div class="day-guest">${reservation.guestName}</div>
+                    `;
+                    dayCell.style.cursor = 'pointer';
+                    dayCell.onclick = () => openEditModal(reservations.indexOf(reservation));
+                } else {
+                    dayCell.innerHTML = `<div class="day-number">${day}</div>`;
+                }
+
+                calendarGrid.appendChild(dayCell);
+            }
+        }
+
+        function renderReservationsList() {
+            const tbody = document.getElementById('reservationsList');
+            tbody.innerHTML = '';
+
+            reservations.forEach((res, index) => {
+                const row = document.createElement('tr');
+                const advance = res.advance || 0;
+                const total = res.totalCost || 0;
+                const balance = total - advance;
+
+                row.innerHTML = `
+                    <td>${res.checkIn}</td>
+                    <td>${res.checkOut}</td>
+                    <td><strong>${res.guestName}</strong></td>
+                    <td>${res.numGuests}</td>
+                    <td>${res.phone}</td>
+                    <td>₹${advance}</td>
+                    <td>₹${total}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="openEditModal(${index})" style="padding: 6px 12px; font-size: 12px;">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteReservation(${index})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function openEditModal(index) {
+            currentEditIndex = index;
+            const res = reservations[index];
+            document.getElementById('editGuestName').value = res.guestName;
+            document.getElementById('editNumGuests').value = res.numGuests;
+            document.getElementById('editPhone').value = res.phone;
+            document.getElementById('editAdvance').value = res.advance || 0;
+            document.getElementById('editTotalCost').value = res.totalCost || 0;
+            document.getElementById('editNotes').value = res.notes || '';
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+            currentEditIndex = null;
+        }
+
+        function deleteReservation(index) {
+            if (confirm('Are you sure you want to delete this reservation?')) {
+                reservations.splice(index, 1);
+                saveReservations();
+                renderReservationsList();
+                renderCalendar();
+            }
+        }
+
+        function saveReservations() {
+            localStorage.setItem('jobyReservations', JSON.stringify(reservations));
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'list') {
+                renderReservationsList();
+            }
+        }
+
+        function goToToday() {
+            const today = new Date();
+            document.getElementById('monthSelect').value = today.getMonth();
+            document.getElementById('yearSelect').value = today.getFullYear();
+            renderCalendar();
+        }
+
+        document.getElementById('reservationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newReservation = {
+                checkIn: document.getElementById('checkIn').value,
+                checkOut: document.getElementById('checkOut').value,
+                guestName: document.getElementById('guestName').value,
+                numGuests: document.getElementById('numGuests').value,
+                phone: document.getElementById('phone').value,
+                advance: parseFloat(document.getElementById('advance').value) || 0,
+                totalCost: parseFloat(document.getElementById('totalCost').value) || 0,
+                notes: document.getElementById('notes').value
+            };
+
+            reservations.push(newReservation);
+            saveReservations();
+
+            // Show success message
+            const msg = document.getElementById('successMsg');
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+
+            // Reset form
+            document.getElementById('reservationForm').reset();
+            renderCalendar();
+            renderReservationsList();
+        });
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            reservations[currentEditIndex] = {
+                ...reservations[currentEditIndex],
+                guestName: document.getElementById('editGuestName').value,
+                numGuests: document.getElementById('editNumGuests').value,
+                phone: document.getElementById('editPhone').value,
+                advance: parseFloat(document.getElementById('editAdvance').value) || 0,
+                totalCost: parseFloat(document.getElementById('editTotalCost').value) || 0,
+                notes: document.getElementById('editNotes').value
+            };
+
+            saveReservations();
+            closeModal();
+            renderCalendar();
+            renderReservationsList();
+        });
+
+        document.getElementById('monthSelect').addEventListener('change', renderCalendar);
+        document.getElementById('yearSelect').addEventListener('change', renderCalendar);
+
+        // Initialize
+        renderCalendar();
+    </script>
+</body>
+</html>
